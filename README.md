@@ -12,9 +12,9 @@ Each member owns their features end to end (React page and API), so everyone can
 
 | Member | Area | Features |
 |---|---|---|
-| **Person 1** | Accounts and events | Register/login for both apps (JWT, roles); create, edit and cancel events; image upload; ticket types; deployment |
-| **Person 2** | Browsing and booking | Events page, search, filter by category and date; booking with the capacity rule; simulated checkout; view and cancel bookings; organizer's attendee list |
-| **Person 3** | After booking | Check-in (mark ticket used) and QR codes; flagging (both directions); ratings; comments; AI comment summary |
+| **Karma** | Accounts and events | Register/login for both apps (JWT, roles); create, edit and cancel events; image upload; ticket types; deployment |
+| **Mustafa** | Browsing and booking | Events page, search, filter by category and date; booking with the capacity rule; simulated checkout; view and cancel bookings; organizer's attendee list |
+| **Ziad** | After booking | Check-in (mark ticket used) and QR codes; flagging (both directions); ratings; comments; AI comment summary |
 
 **Shared:** database schema, the API documentation (each member documents their own endpoints in Swagger), and the UI theme.
 
