@@ -2,6 +2,8 @@ require("dotenv").config();
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
+const path = require("path");
+const swaggerUi = require("swagger-ui-express");
 
 const app = express();
 app.use(cors());
@@ -9,8 +11,12 @@ app.use(express.json());
 
 app.get("/api/health", (req, res) => res.json({ ok: true }));
 
-// Mount Person 1's events router (POST /events, GET /events/mine, ...) ABOVE this line,
-// otherwise "/events/mine" would be caught by "/events/:id" below.
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(require("./swagger")));
+
+app.use("/api/auth", require("./routes/auth"));
+app.use("/api", require("./routes/events"));
+app.use("/api", require("./routes/upload"));
 app.use("/api", require("./routes/bookings"));
 
 // Bad ids (CastError) -> 400, anything else -> 500, always as JSON
