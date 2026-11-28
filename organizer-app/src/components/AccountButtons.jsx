@@ -24,6 +24,7 @@ export default function AccountButtons() {
     <Box sx={{ ml: "auto", display: "flex", alignItems: "center" }}>
       <Button color="inherit" component={Link} to="/">My events</Button>
       <Button color="inherit" component={Link} to="/events/new">New event</Button>
+      <Button color="inherit" component={Link} to="/check-in">Check-in</Button>
       <Typography sx={{ mx: 2 }}>{user.name}</Typography>
       <Button color="inherit" onClick={logout}>Log out</Button>
     </Box>

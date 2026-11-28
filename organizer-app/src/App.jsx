@@ -1,6 +1,7 @@
 import { Routes, Route } from "react-router-dom";
 import { AppBar, Toolbar, Typography, Container } from "@mui/material";
 import EventBookingsPage from "./pages/EventBookingsPage";
+import CheckInPage from "./pages/CheckInPage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import MyEventsPage from "./pages/MyEventsPage";
@@ -26,6 +27,7 @@ export default function App() {
           <Route path="/events/new" element={<RequireLogin><EventFormPage key="new" /></RequireLogin>} />
           <Route path="/events/:id/edit" element={<RequireLogin><EventFormPage key="edit" /></RequireLogin>} />
           <Route path="/events/:id/bookings" element={<EventBookingsPage />} />
+          <Route path="/check-in" element={<RequireLogin><CheckInPage /></RequireLogin>} />
         </Routes>
       </Container>
     </>

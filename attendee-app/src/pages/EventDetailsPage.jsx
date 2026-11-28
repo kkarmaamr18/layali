@@ -2,6 +2,9 @@ import { useCallback, useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Box, Typography, Paper, Button, Dialog, DialogTitle, DialogContent, DialogActions, TextField, Alert } from "@mui/material";
 import api from "../api";
+import RatingSection from "../components/RatingSection";
+import CommentsSection from "../components/CommentsSection";
+import FlagOrganizerButton from "../components/FlagOrganizerButton";
 
 export default function EventDetailsPage() {
   const { id } = useParams();
@@ -39,6 +42,7 @@ export default function EventDetailsPage() {
       <Typography color="text.secondary">
         {new Date(event.date).toLocaleString()} · {event.venue} · by {event.organizer?.name}
       </Typography>
+      <FlagOrganizerButton eventId={event._id} />
       <Typography sx={{ my: 2 }}>{event.description}</Typography>
       {!isOpen && <Alert severity="warning">This event is not open for booking.</Alert>}
 
@@ -55,6 +59,10 @@ export default function EventDetailsPage() {
           </Button>
         </Paper>
       ))}
+
+      {/* Person 3: ratings, comments and the AI summary */}
+      <RatingSection eventId={event._id} />
+      <CommentsSection eventId={event._id} />
 
       <Dialog open={!!selected} onClose={() => setSelected(null)}>
         <DialogTitle>Checkout · {selected?.name}</DialogTitle>

@@ -18,6 +18,7 @@ app.use("/api/auth", require("./routes/auth"));
 app.use("/api", require("./routes/events"));
 app.use("/api", require("./routes/upload"));
 app.use("/api", require("./routes/bookings"));
+app.use("/api", require("./routes/afterBooking")); // Person 3: comments, ratings, flags, check-in, AI
 
 // Bad ids (CastError) -> 400, anything else -> 500, always as JSON
 app.use((err, req, res, next) => {
