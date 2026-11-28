@@ -1,23 +1,33 @@
-import { Routes, Route, Link } from "react-router-dom";
-import { AppBar, Toolbar, Typography, Button, Container } from "@mui/material";
+import { Routes, Route } from "react-router-dom";
+import { AppBar, Toolbar, Typography, Container } from "@mui/material";
 import EventBookingsPage from "./pages/EventBookingsPage";
 import CheckInPage from "./pages/CheckInPage";
+import LoginPage from "./pages/LoginPage";
+import RegisterPage from "./pages/RegisterPage";
+import MyEventsPage from "./pages/MyEventsPage";
+import EventFormPage from "./pages/EventFormPage";
+import AccountButtons from "./components/AccountButtons";
+import RequireLogin from "./components/RequireLogin";
 
 export default function App() {
   return (
     <>
       <AppBar position="sticky">
         <Toolbar>
-          <Typography variant="h6" sx={{ flexGrow: 1, fontWeight: 700 }}>Tickets · Organizer</Typography>
-          <Button color="inherit" component={Link} to="/check-in">Check-in</Button>
+          <Typography variant="h6" sx={{ fontWeight: 700 }}>Tickets · Organizer</Typography>
+          <AccountButtons />
         </Toolbar>
       </AppBar>
 
       <Container sx={{ py: 4 }}>
         <Routes>
-          {/* Person 1 adds login, dashboard and event forms here, and links to this page */}
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/" element={<RequireLogin><MyEventsPage /></RequireLogin>} />
+          <Route path="/events/new" element={<RequireLogin><EventFormPage key="new" /></RequireLogin>} />
+          <Route path="/events/:id/edit" element={<RequireLogin><EventFormPage key="edit" /></RequireLogin>} />
           <Route path="/events/:id/bookings" element={<EventBookingsPage />} />
-          <Route path="/check-in" element={<CheckInPage />} />
+          <Route path="/check-in" element={<RequireLogin><CheckInPage /></RequireLogin>} />
         </Routes>
       </Container>
     </>
