@@ -1,0 +1,158 @@
+const bearer = [{ bearerAuth: [] }];
+
+const errors = {
+  400: { description: "Missing or wrong data" },
+  401: { description: "Not logged in" },
+  403: { description: "Not allowed (wrong role or not your event)" },
+  404: { description: "Not found" },
+};
+
+function body(schema) {
+  return { required: true, content: { "application/json": { schema } } };
+}
+
+const eventInput = {
+  type: "object",
+  properties: {
+    title: { type: "string", example: "Cairo Jazz Night" },
+    description: { type: "string", example: "Live jazz on the Nile" },
+    category: { type: "string", example: "Music" },
+    date: { type: "string", format: "date-time", example: "2026-12-20T19:30:00.000Z" },
+    venue: { type: "string", example: "Zamalek, Cairo" },
+    imageUrl: { type: "string", example: "http://localhost:5000/uploads/1700000000000.jpg" },
+  },
+};
+
+const ticketTypeInput = {
+  type: "object",
+  properties: {
+    name: { type: "string", example: "VIP" },
+    price: { type: "number", example: 500 },
+    quantity: { type: "integer", example: 50 },
+  },
+};
+
+const idParam = [{ name: "id", in: "path", required: true, schema: { type: "string" } }];
+
+module.exports = {
+  openapi: "3.0.0",
+  info: { title: "Event Ticketing API", version: "1.0.0" },
+  servers: [{ url: "/api" }],
+  components: {
+    securitySchemes: { bearerAuth: { type: "http", scheme: "bearer", bearerFormat: "JWT" } },
+  },
+  paths: {
+    "/auth/register": {
+      post: {
+        tags: ["Auth"],
+        summary: "Create an account",
+        requestBody: body({
+          type: "object",
+          required: ["name", "email", "password", "role"],
+          properties: {
+            name: { type: "string", example: "Karma" },
+            email: { type: "string", example: "karma@test.com" },
+            password: { type: "string", example: "123456" },
+            role: { type: "string", enum: ["organizer", "attendee"] },
+          },
+        }),
+        responses: { 201: { description: "Account created, returns token and user" }, 400: errors[400] },
+      },
+    },
+    "/auth/login": {
+      post: {
+        tags: ["Auth"],
+        summary: "Log in",
+        requestBody: body({
+          type: "object",
+          required: ["email", "password"],
+          properties: {
+            email: { type: "string", example: "karma@test.com" },
+            password: { type: "string", example: "123456" },
+          },
+        }),
+        responses: { 200: { description: "Returns token and user" }, 401: { description: "Wrong email or password" } },
+      },
+    },
+    "/auth/me": {
+      get: {
+        tags: ["Auth"],
+        summary: "Current user",
+        security: bearer,
+        responses: { 200: { description: "The logged-in user" }, 401: errors[401] },
+      },
+    },
+    "/events": {
+      post: {
+        tags: ["Events (organizer)"],
+        summary: "Create event",
+        security: bearer,
+        requestBody: body({ ...eventInput, required: ["title", "category", "date", "venue"] }),
+        responses: { 201: { description: "Event created" }, 400: errors[400], 401: errors[401], 403: errors[403] },
+      },
+    },
+    "/events/mine": {
+      get: {
+        tags: ["Events (organizer)"],
+        summary: "My events",
+        security: bearer,
+        responses: { 200: { description: "Events created by the logged-in organizer" }, 401: errors[401], 403: errors[403] },
+      },
+    },
+    "/events/{id}": {
+      put: {
+        tags: ["Events (organizer)"],
+        summary: "Edit own event",
+        security: bearer,
+        parameters: idParam,
+        requestBody: body(eventInput),
+        responses: { 200: { description: "Event updated" }, ...errors },
+      },
+    },
+    "/events/{id}/cancel": {
+      patch: {
+        tags: ["Events (organizer)"],
+        summary: "Cancel own event",
+        security: bearer,
+        parameters: idParam,
+        responses: { 200: { description: "Event cancelled" }, ...errors },
+      },
+    },
+    "/events/{id}/ticket-types": {
+      post: {
+        tags: ["Ticket types (organizer)"],
+        summary: "Add ticket type",
+        security: bearer,
+        parameters: idParam,
+        requestBody: body({ ...ticketTypeInput, required: ["name", "price", "quantity"] }),
+        responses: { 201: { description: "Ticket type created" }, ...errors },
+      },
+    },
+    "/ticket-types/{id}": {
+      put: {
+        tags: ["Ticket types (organizer)"],
+        summary: "Edit ticket type",
+        security: bearer,
+        parameters: idParam,
+        requestBody: body(ticketTypeInput),
+        responses: { 200: { description: "Ticket type updated" }, ...errors },
+      },
+    },
+    "/upload": {
+      post: {
+        tags: ["Upload (organizer)"],
+        summary: "Upload an event image",
+        security: bearer,
+        requestBody: {
+          required: true,
+          content: {
+            "multipart/form-data": {
+              schema: { type: "object", properties: { image: { type: "string", format: "binary" } } },
+            },
+          },
+        },
+        responses: { 201: { description: "Returns { url }" }, 400: errors[400], 401: errors[401], 403: errors[403] },
+      },
+    },
+  },
+};
