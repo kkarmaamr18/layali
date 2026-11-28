@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Paper, Typography, Chip, Button, Box, Alert } from "@mui/material";
+import { QRCodeSVG } from "qrcode.react";
 import api from "../api";
 
 export default function MyBookingsPage() {
@@ -39,12 +40,20 @@ export default function MyBookingsPage() {
           </Typography>
           <Typography sx={{ mt: 1 }}>{b.qty} × {b.ticketType?.name} · {b.totalPrice} EGP</Typography>
 
-          {/* each ticket has its own code; Person 3 shows it as a QR code */}
-          {b.tickets.map((t) => (
-            <Typography key={t.code} variant="body2" sx={{ fontFamily: "monospace" }}>
-              {t.code} {t.used && "(checked in)"}
-            </Typography>
-          ))}
+          {/* each ticket has its own code, shown as a QR code the organizer scans at the door */}
+          {b.status === "booked" && (
+            <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap", mt: 2 }}>
+              {b.tickets.map((t) => (
+                <Box key={t.code} sx={{ textAlign: "center", opacity: t.used ? 0.4 : 1 }}>
+                  <QRCodeSVG value={t.code} size={120} />
+                  <Typography variant="caption" sx={{ display: "block", fontFamily: "monospace" }}>
+                    {t.code.slice(0, 8)}
+                  </Typography>
+                  {t.used && <Chip size="small" label="Checked in" />}
+                </Box>
+              ))}
+            </Box>
+          )}
 
           {b.status === "booked" && !b.tickets.some((t) => t.used) && new Date(b.event?.date) > new Date() && (
             <Button color="error" sx={{ mt: 1 }} onClick={() => cancel(b._id)}>Cancel booking</Button>

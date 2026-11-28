@@ -74,7 +74,7 @@ Create `backend/.env` (ask a teammate for the real values; **never commit this f
 PORT=5000
 MONGO_URI=mongodb+srv://<user>:<password>@<cluster>.mongodb.net/ticketing
 JWT_SECRET=<any-long-random-string>
-AI_API_KEY=<key-for-the-ai-summary>
+GEMINI_API_KEY=<free-key-from-aistudio.google.com>
 ```
 
 ### 3. Run

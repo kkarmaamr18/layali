@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { Typography, Table, TableHead, TableRow, TableCell, TableBody, Paper, Chip, Alert } from "@mui/material";
 import api from "../api";
+import FlagAttendeeButton from "../components/FlagAttendeeButton";
 
 export default function EventBookingsPage() {
   const { id } = useParams();
@@ -20,6 +21,7 @@ export default function EventBookingsPage() {
   const active = data.bookings.filter((b) => b.status === "booked");
   const sold = active.reduce((sum, b) => sum + b.qty, 0);
   const checkedIn = active.reduce((sum, b) => sum + b.tickets.filter((t) => t.used).length, 0);
+  const eventIsOver = new Date(data.event.date) < new Date();
 
   return (
     <>
@@ -38,6 +40,7 @@ export default function EventBookingsPage() {
               <TableCell>Qty</TableCell>
               <TableCell>Checked in</TableCell>
               <TableCell>Status</TableCell>
+              <TableCell>Flags</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -49,6 +52,13 @@ export default function EventBookingsPage() {
                 <TableCell>{b.qty}</TableCell>
                 <TableCell>{b.tickets.filter((t) => t.used).length} / {b.qty}</TableCell>
                 <TableCell><Chip size="small" label={b.status} color={b.status === "booked" ? "success" : "default"} /></TableCell>
+                <TableCell>
+                  {b.attendee?.flagCount || 0}{" "}
+                  {/* Person 3: a no-show = event is over, booking still active, no ticket checked in */}
+                  {eventIsOver && b.status === "booked" && !b.tickets.some((t) => t.used) && (
+                    <FlagAttendeeButton eventId={data.event._id} attendee={b.attendee} />
+                  )}
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>
