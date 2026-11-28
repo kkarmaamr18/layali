@@ -129,7 +129,7 @@ Cancelling a booking adds the tickets back with `$inc: { remaining: +qty }`.
 
 All routes are prefixed with `/api`. 🔒 = requires login. (O) = organizer only, (A) = attendee only.
 
-### Auth and events (Person 1)
+### Auth and events (Karma)
 
 | Method | Route | Description |
 |---|---|---|
@@ -143,7 +143,7 @@ All routes are prefixed with `/api`. 🔒 = requires login. (O) = organizer only
 | POST | `/events/:id/ticket-types` 🔒 (O) | Add ticket type |
 | PUT | `/ticket-types/:id` 🔒 (O) | Edit ticket type |
 
-### Browsing and booking (Person 2)
+### Browsing and booking (Mustafa)
 
 | Method | Route | Description |
 |---|---|---|
@@ -154,7 +154,7 @@ All routes are prefixed with `/api`. 🔒 = requires login. (O) = organizer only
 | PATCH | `/bookings/:id/cancel` 🔒 (A) | Cancel a booking |
 | GET | `/events/:id/bookings` 🔒 (O) | Bookings and attendee list of an event |
 
-### After booking (Person 3)
+### After booking (Ziad)
 
 | Method | Route | Description |
 |---|---|---|
