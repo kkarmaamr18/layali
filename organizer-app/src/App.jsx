@@ -1,5 +1,5 @@
 import { Routes, Route } from "react-router-dom";
-import { AppBar, Toolbar, Typography, Container } from "@mui/material";
+import { AppBar, Toolbar, Container } from "@mui/material";
 import EventBookingsPage from "./pages/EventBookingsPage";
 import CheckInPage from "./pages/CheckInPage";
 import LoginPage from "./pages/LoginPage";
@@ -7,16 +7,19 @@ import RegisterPage from "./pages/RegisterPage";
 import MyEventsPage from "./pages/MyEventsPage";
 import EventFormPage from "./pages/EventFormPage";
 import AccountButtons from "./components/AccountButtons";
+import Logo from "./components/Logo";
 import RequireLogin from "./components/RequireLogin";
 
 export default function App() {
   return (
     <>
       <AppBar position="sticky">
-        <Toolbar>
-          <Typography variant="h6" sx={{ fontWeight: 700 }}>Tickets · Organizer</Typography>
-          <AccountButtons />
-        </Toolbar>
+        <Container disableGutters>
+          <Toolbar sx={{ flexWrap: "wrap", py: 1 }}>
+            <Logo />
+            <AccountButtons />
+          </Toolbar>
+        </Container>
       </AppBar>
 
       <Container sx={{ py: 4 }}>

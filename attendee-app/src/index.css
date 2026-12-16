@@ -1,0 +1,62 @@
+html {
+  scroll-behavior: smooth;
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+nav a {
+  border-bottom: 2px solid transparent !important;
+  border-radius: 0 !important;
+}
+
+nav a.active {
+  border-bottom-color: #f0a93b !important;
+}
+
+.my-tickets .MuiPaper-root {
+  position: relative;
+  padding: 24px 36px;
+  border-left: 10px solid #f0a93b;
+}
+
+.my-tickets .MuiPaper-root::before,
+.my-tickets .MuiPaper-root::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #f6f2ea;
+  transform: translateY(-50%);
+}
+
+.my-tickets .MuiPaper-root::before {
+  left: -24px;
+}
+
+.my-tickets .MuiPaper-root::after {
+  right: -15px;
+  border: 1px solid #e2dacb;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+a {
+  color: #a82447;
+}
+
+@media (max-width: 600px) {
+  nav .MuiButton-root {
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+}

@@ -47,6 +47,7 @@ const TITLE = "Alexandria Film Night";
     organizer: organizer._id,
     title: TITLE,
     category: "Art",
+    imageUrl: "/posters/Art.svg",
     date: new Date(Date.now() - 2 * 86400000),
     venue: "Bibliotheca Alexandrina",
     description: "Short films by young Egyptian directors.",
@@ -71,6 +72,13 @@ const TITLE = "Alexandria Film Night";
   await Comment.create({ event: event._id, user: sara._id, text: "It started 40 minutes late and nobody told us why." });
   await Rating.create({ event: event._id, user: attendee._id, stars: 5 });
   await Rating.create({ event: event._id, user: sara._id, stars: 3 });
+
+  // demo events without an image get the poster of their category
+  const noImage = await Event.find({ organizer: organizer._id, imageUrl: null });
+  for (const e of noImage) {
+    e.imageUrl = `/posters/${e.category}.svg`;
+    await e.save();
+  }
 
   console.log(`${TITLE} (2 days ago) created, event id: ${event._id}`);
   console.log(`Organizer app: /events/${event._id}/bookings  -> flag "Omar (no-show)"`);

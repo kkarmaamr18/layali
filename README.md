@@ -200,21 +200,17 @@ Uploaded images are saved on the server's disk, and Render's free plan clears it
 
 ## UI theme
 
-Both apps use the same MUI theme so they look like one product. Keep `theme.js` identical in both apps:
+Both apps share one look: nights out in Cairo. Keep `theme.js` identical in both apps.
 
-```js
-import { createTheme } from "@mui/material/styles";
+| Part | Value |
+|---|---|
+| Dark blue | `#0F1F28` (header, footer, text) |
+| Hibiscus red | `#A82447` (main buttons, links) |
+| Marigold | `#F0A93B` ("Book now", accents) |
+| Teal | `#1F5C63` ("How it works" section) |
+| Fonts | Bodoni Moda for headings, Jost for text (Google Fonts) |
 
-const theme = createTheme({
-  palette: {
-    primary:   { main: "#5B4FE9" }, // indigo-purple
-    secondary: { main: "#FF7A59" }, // warm orange, for "Book now" buttons
-  },
-  shape: { borderRadius: 10 },
-});
-
-export default theme;
-```
+The pictures are SVG files in each app's `public` folder: `hero.svg`, and `posters/<category>.svg`, which an event gets when the organizer doesn't upload an image.
 
 ---
 

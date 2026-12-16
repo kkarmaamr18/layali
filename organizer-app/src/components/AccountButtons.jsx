@@ -1,4 +1,4 @@
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { Box, Button, Typography } from "@mui/material";
 
 export default function AccountButtons() {
@@ -21,11 +21,11 @@ export default function AccountButtons() {
   }
 
   return (
-    <Box sx={{ ml: "auto", display: "flex", alignItems: "center" }}>
-      <Button color="inherit" component={Link} to="/">My events</Button>
-      <Button color="inherit" component={Link} to="/events/new">New event</Button>
-      <Button color="inherit" component={Link} to="/check-in">Check-in</Button>
-      <Typography sx={{ mx: 2 }}>{user.name}</Typography>
+    <Box component="nav" sx={{ ml: "auto", display: "flex", alignItems: "center", flexWrap: "wrap" }}>
+      <Button color="inherit" component={NavLink} to="/">My events</Button>
+      <Button color="inherit" component={NavLink} to="/events/new">New event</Button>
+      <Button color="inherit" component={NavLink} to="/check-in">Check-in</Button>
+      <Typography sx={{ mx: 2, display: { xs: "none", sm: "block" } }}>{user.name}</Typography>
       <Button color="inherit" onClick={logout}>Log out</Button>
     </Box>
   );

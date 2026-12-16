@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Paper, Typography, TextField, Button, Alert } from "@mui/material";
+import { Typography, TextField, Button, Alert } from "@mui/material";
 import api from "../api";
+import AuthLayout from "../components/AuthLayout";
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -28,17 +29,17 @@ export default function LoginPage() {
   };
 
   return (
-    <Paper variant="outlined" sx={{ p: 4, maxWidth: 420, mx: "auto" }}>
+    <AuthLayout title="Your event, your crowd." text="Sell tickets, follow your bookings and check people in.">
       <Typography variant="h5" sx={{ fontWeight: 700, mb: 2 }}>Organizer log in</Typography>
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
       <form onSubmit={submit}>
         <TextField name="email" label="Email" type="email" value={form.email} onChange={change} fullWidth required sx={{ mb: 2 }} />
         <TextField name="password" label="Password" type="password" value={form.password} onChange={change} fullWidth required sx={{ mb: 2 }} />
-        <Button type="submit" variant="contained" fullWidth>Log in</Button>
+        <Button type="submit" variant="contained" size="large" fullWidth>Log in</Button>
       </form>
       <Typography sx={{ mt: 2 }}>
         No account? <Link to="/register">Register</Link>
       </Typography>
-    </Paper>
+    </AuthLayout>
   );
 }

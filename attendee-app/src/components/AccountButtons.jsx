@@ -18,7 +18,7 @@ export default function AccountButtons() {
 
   return (
     <>
-      <Typography sx={{ mx: 2 }}>{user.name}</Typography>
+      <Typography sx={{ mx: 2, display: { xs: "none", sm: "block" } }}>{user.name}</Typography>
       <Button color="inherit" onClick={logout}>Log out</Button>
     </>
   );

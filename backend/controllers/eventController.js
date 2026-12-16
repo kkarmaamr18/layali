@@ -1,6 +1,10 @@
 const Event = require("../models/Event");
 const TicketType = require("../models/TicketType");
 
+function posterFor(category) {
+  return `/posters/${category}.svg`;
+}
+
 async function createEvent(req, res) {
   const { title, description, category, date, venue, imageUrl } = req.body;
 
@@ -19,7 +23,7 @@ async function createEvent(req, res) {
     category,
     date,
     venue,
-    imageUrl,
+    imageUrl: imageUrl || posterFor(category),
   });
 
   res.status(201).json(event);
@@ -66,6 +70,10 @@ async function updateEvent(req, res) {
 
   if (!event.title || !event.category || !event.date || !event.venue) {
     return res.status(400).json({ message: "Title, category, date and venue are required" });
+  }
+
+  if (!event.imageUrl || event.imageUrl.startsWith("/posters/")) {
+    event.imageUrl = posterFor(event.category);
   }
 
   await event.save();

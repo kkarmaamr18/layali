@@ -1,0 +1,29 @@
+html {
+  scroll-behavior: smooth;
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+nav a {
+  border-bottom: 2px solid transparent !important;
+  border-radius: 0 !important;
+}
+
+nav a.active {
+  border-bottom-color: #f0a93b !important;
+}
+
+a {
+  color: #a82447;
+}
+
+@media (max-width: 600px) {
+  nav .MuiButton-root {
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+}

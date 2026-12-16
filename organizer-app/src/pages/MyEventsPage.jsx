@@ -27,11 +27,31 @@ export default function MyEventsPage() {
     }
   };
 
+  const upcoming = events.filter((e) => e.status === "active" && new Date(e.date) > new Date()).length;
+
   return (
     <>
-      <Box sx={{ display: "flex", alignItems: "center", mb: 3 }}>
-        <Typography variant="h4" sx={{ fontWeight: 700, flexGrow: 1 }}>My events</Typography>
-        <Button variant="contained" component={Link} to="/events/new">New event</Button>
+      <Box
+        sx={{
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
+          alignItems: "flex-start",
+          minHeight: 300,
+          p: { xs: 3, md: 6 },
+          mb: 4,
+          borderRadius: 1,
+          color: "#FFFFFF",
+          backgroundImage: "linear-gradient(90deg, rgba(15,31,40,0.92) 0%, rgba(15,31,40,0.2) 70%), url(/hero.svg)",
+          backgroundSize: { xs: "cover, auto 180%", sm: "cover" },
+          backgroundPosition: "right 70%",
+        }}
+      >
+        <Typography variant="h2" sx={{ fontSize: { xs: 40, md: 58 }, lineHeight: 1.05 }}>My events</Typography>
+        <Typography sx={{ mt: 1, mb: 3, fontSize: 19 }}>
+          {upcoming === 0 ? "Nothing coming up yet. Time to plan something." : `${upcoming} coming up. Doors open soon.`}
+        </Typography>
+        <Button variant="contained" color="secondary" size="large" component={Link} to="/events/new">New event</Button>
       </Box>
 
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
@@ -40,7 +60,7 @@ export default function MyEventsPage() {
       {events.map((event) => (
         <Paper key={event._id} variant="outlined" sx={{ p: 2, mb: 2, display: "flex", alignItems: "center", gap: 2, flexWrap: "wrap" }}>
           {event.imageUrl && (
-            <Box component="img" src={event.imageUrl} alt={event.title} sx={{ width: 100, height: 70, objectFit: "cover", borderRadius: 1 }} />
+            <Box component="img" src={event.imageUrl} alt={event.title} sx={{ width: { xs: "100%", sm: 170 }, height: 110, objectFit: "cover", borderRadius: 1 }} />
           )}
           <Box sx={{ flexGrow: 1 }}>
             <Typography variant="h6" sx={{ fontWeight: 600 }}>{event.title}</Typography>
