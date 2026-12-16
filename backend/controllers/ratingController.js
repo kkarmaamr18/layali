@@ -12,6 +12,12 @@ exports.getRatings = async (req, res) => {
   res.json({ average: Number(average.toFixed(1)), count: ratings.length });
 };
 
+// GET /api/events/:id/ratings/mine   -> { stars }   (attendees only, null = not rated yet)
+exports.myRating = async (req, res) => {
+  const rating = await Rating.findOne({ event: req.params.id, user: req.user.id });
+  res.json({ stars: rating ? rating.stars : null });
+};
+
 // POST /api/events/:id/ratings   body: { stars }   (attendees only)
 exports.rateEvent = async (req, res) => {
   const stars = Number(req.body.stars);

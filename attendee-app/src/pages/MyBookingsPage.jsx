@@ -44,10 +44,10 @@ export default function MyBookingsPage() {
           {b.status === "booked" && (
             <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap", mt: 2 }}>
               {b.tickets.map((t) => (
-                <Box key={t.code} sx={{ textAlign: "center", opacity: t.used ? 0.4 : 1 }}>
+                <Box key={t.code} sx={{ width: 160, textAlign: "center", opacity: t.used ? 0.4 : 1 }}>
                   <QRCodeSVG value={t.code} size={120} />
-                  <Typography variant="caption" sx={{ display: "block", fontFamily: "monospace" }}>
-                    {t.code.slice(0, 8)}
+                  <Typography variant="caption" sx={{ display: "block", fontFamily: "monospace", wordBreak: "break-all" }}>
+                    {t.code}
                   </Typography>
                   {t.used && <Chip size="small" label="Checked in" />}
                 </Box>

@@ -154,5 +154,93 @@ module.exports = {
         responses: { 201: { description: "Returns { url }" }, 400: errors[400], 401: errors[401], 403: errors[403] },
       },
     },
+    "/events/{id}/comments": {
+      get: {
+        tags: ["Comments and AI summary"],
+        summary: "List comments, newest first",
+        parameters: idParam,
+        responses: { 200: { description: "Comments with the author's name" }, 400: errors[400] },
+      },
+      post: {
+        tags: ["Comments and AI summary"],
+        summary: "Add a comment (attendee)",
+        security: bearer,
+        parameters: idParam,
+        requestBody: body({
+          type: "object",
+          required: ["text"],
+          properties: { text: { type: "string", example: "Great music, but it started late" } },
+        }),
+        responses: { 201: { description: "Comment created" }, ...errors },
+      },
+    },
+    "/events/{id}/summary": {
+      get: {
+        tags: ["Comments and AI summary"],
+        summary: "AI summary of the event's comments",
+        parameters: idParam,
+        responses: {
+          200: { description: "Returns { summary, count }" },
+          400: errors[400],
+          502: { description: "The AI service failed" },
+          503: { description: "GEMINI_API_KEY is missing on the server" },
+        },
+      },
+    },
+    "/events/{id}/ratings": {
+      get: {
+        tags: ["Ratings"],
+        summary: "Average rating",
+        parameters: idParam,
+        responses: { 200: { description: "Returns { average, count }" }, 400: errors[400] },
+      },
+      post: {
+        tags: ["Ratings"],
+        summary: "Rate an event you booked (attendee), rating again updates it",
+        security: bearer,
+        parameters: idParam,
+        requestBody: body({
+          type: "object",
+          required: ["stars"],
+          properties: { stars: { type: "integer", minimum: 1, maximum: 5, example: 4 } },
+        }),
+        responses: { 200: { description: "Rating saved" }, 400: errors[400], 401: errors[401], 403: { description: "Not an attendee who booked this event" } },
+      },
+    },
+    "/events/{id}/ratings/mine": {
+      get: {
+        tags: ["Ratings"],
+        summary: "My own rating (attendee)",
+        security: bearer,
+        parameters: idParam,
+        responses: { 200: { description: "Returns { stars }, null if not rated yet" }, 400: errors[400], 401: errors[401], 403: errors[403] },
+      },
+    },
+    "/flags": {
+      post: {
+        tags: ["Flags"],
+        summary: "Attendee flags the organizer, or organizer flags a no-show",
+        security: bearer,
+        requestBody: body({
+          type: "object",
+          required: ["eventId", "reason"],
+          properties: {
+            eventId: { type: "string" },
+            reason: { type: "string", example: "Booked a ticket but did not show up" },
+            attendeeId: { type: "string", description: "Only when an organizer flags an attendee" },
+          },
+        }),
+        responses: { 201: { description: "Flag submitted" }, ...errors, 409: { description: "Already flagged for this event" } },
+      },
+    },
+    "/tickets/{code}/check-in": {
+      patch: {
+        tags: ["Check-in (organizer)"],
+        summary: "Mark a ticket as used",
+        security: bearer,
+        parameters: [{ name: "code", in: "path", required: true, schema: { type: "string" } }],
+        responses: { 200: { description: "Checked in" }, ...errors, 409: { description: "Ticket already checked in" } },
+      },
+    },
   },
 };

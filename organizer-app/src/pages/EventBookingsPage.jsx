@@ -56,7 +56,11 @@ export default function EventBookingsPage() {
                   {b.attendee?.flagCount || 0}{" "}
                   {/* Person 3: a no-show = event is over, booking still active, no ticket checked in */}
                   {eventIsOver && b.status === "booked" && !b.tickets.some((t) => t.used) && (
-                    <FlagAttendeeButton eventId={data.event._id} attendee={b.attendee} />
+                    <FlagAttendeeButton
+                      eventId={data.event._id}
+                      attendee={b.attendee}
+                      onFlagged={() => api.get(`/events/${id}/bookings`).then((res) => setData(res.data))}
+                    />
                   )}
                 </TableCell>
               </TableRow>

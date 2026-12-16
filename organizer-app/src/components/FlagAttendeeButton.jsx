@@ -3,7 +3,7 @@ import { Button, Dialog, DialogTitle, DialogContent, DialogActions, TextField, A
 import api from "../api";
 
 // "Flag" button in the attendee list, for attendees who booked but did not show up
-export default function FlagAttendeeButton({ eventId, attendee }) {
+export default function FlagAttendeeButton({ eventId, attendee, onFlagged }) {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("Booked a ticket but did not show up");
   const [message, setMessage] = useState({ type: "", text: "" });
@@ -12,6 +12,7 @@ export default function FlagAttendeeButton({ eventId, attendee }) {
     try {
       await api.post("/flags", { eventId, attendeeId: attendee._id, reason });
       setMessage({ type: "success", text: `${attendee.name} was flagged.` });
+      onFlagged(); // tell the page to reload, so the flag count is up to date
     } catch (err) {
       setMessage({ type: "error", text: err.response?.data?.message || "Could not flag attendee" });
     }

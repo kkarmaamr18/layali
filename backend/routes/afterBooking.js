@@ -15,6 +15,7 @@ router.get("/events/:id/summary", ai.summarizeComments);
 
 // Ratings
 router.get("/events/:id/ratings", ratings.getRatings);
+router.get("/events/:id/ratings/mine", auth("attendee"), ratings.myRating);
 router.post("/events/:id/ratings", auth("attendee"), ratings.rateEvent);
 
 // Flags (both attendees and organizers, so any logged-in user)

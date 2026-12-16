@@ -8,9 +8,12 @@ export default function RatingSection({ eventId }) {
   const [myStars, setMyStars] = useState(null);
   const [message, setMessage] = useState({ type: "", text: "" });
 
-  // Load the average when the page opens
+  // Load the average, and my own stars if I'm logged in, when the page opens
   useEffect(() => {
     api.get(`/events/${eventId}/ratings`).then((res) => setSummary(res.data));
+    if (localStorage.getItem("token")) {
+      api.get(`/events/${eventId}/ratings/mine`).then((res) => setMyStars(res.data.stars)).catch(() => {});
+    }
   }, [eventId]);
 
   const rate = async (stars) => {
