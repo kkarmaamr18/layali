@@ -18,9 +18,18 @@ const upload = multer({
   },
 });
 
+function readImage(req, res, next) {
+  upload.single("image")(req, res, (err) => {
+    if (err) {
+      return res.status(400).json({ message: "The image must be smaller than 5 MB" });
+    }
+    next();
+  });
+}
+
 const router = express.Router();
 
-router.post("/upload", auth("organizer"), upload.single("image"), (req, res) => {
+router.post("/upload", auth("organizer"), readImage, (req, res) => {
   if (!req.file) {
     return res.status(400).json({ message: "Please choose an image file" });
   }

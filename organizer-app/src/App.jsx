@@ -26,7 +26,7 @@ export default function App() {
           <Route path="/" element={<RequireLogin><MyEventsPage /></RequireLogin>} />
           <Route path="/events/new" element={<RequireLogin><EventFormPage key="new" /></RequireLogin>} />
           <Route path="/events/:id/edit" element={<RequireLogin><EventFormPage key="edit" /></RequireLogin>} />
-          <Route path="/events/:id/bookings" element={<EventBookingsPage />} />
+          <Route path="/events/:id/bookings" element={<RequireLogin><EventBookingsPage /></RequireLogin>} />
           <Route path="/check-in" element={<RequireLogin><CheckInPage /></RequireLogin>} />
         </Routes>
       </Container>

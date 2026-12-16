@@ -29,7 +29,8 @@ Each member owns their features end to end (React page and API), so everyone can
 | Database | MongoDB Atlas and Mongoose |
 | Auth | JWT and bcryptjs |
 | API docs | Swagger (swagger-ui-express) and Postman |
-| QR (bonus) | `qrcode` (generate), `html5-qrcode` (scan) |
+| AI summary | Google Gemini (called from the backend) |
+| QR (bonus) | `qrcode.react` (generate), `html5-qrcode` (scan) |
 
 ---
 
@@ -79,6 +80,8 @@ GEMINI_API_KEY=<free-key-from-aistudio.google.com>
 
 ### 3. Run
 
+Start the organizer app before the attendee app, so each one gets the port shown here.
+
 ```bash
 # terminal 1
 cd backend && npm run dev          # http://localhost:5000
@@ -89,6 +92,16 @@ cd organizer-app && npm run dev    # http://localhost:5173
 # terminal 3
 cd attendee-app && npm run dev     # http://localhost:5174
 ```
+
+### 4. Demo data
+
+```bash
+cd backend
+node scripts/seed-demo.js            # demo accounts and 3 upcoming events
+node scripts/seed-after-booking.js   # a past event with a no-show, comments and ratings
+```
+
+Log in with `organizer@tickets.test` or `attendee@tickets.test`, password `demo1234`.
 
 ---
 
@@ -104,7 +117,7 @@ The full diagram is in [`docs/database-schema.drawio`](docs/database-schema.draw
 | **Booking** | attendee → User, event → Event, ticketType → TicketType, qty, status (`booked` / `cancelled`), tickets: [{ code (unique), used }] |
 | **Comment** | event → Event, user → User, text |
 | **Rating** | event → Event, user → User, stars (1-5). Unique on (event, user) |
-| **Flag** | from → User, against → User, event → Event, reason |
+| **Flag** | from → User, against → User, event → Event, reason. Unique on (from, against, event) |
 
 All models use `timestamps: true` (adds `createdAt` / `updatedAt`).
 
@@ -142,6 +155,7 @@ All routes are prefixed with `/api`. 🔒 = requires login. (O) = organizer only
 | GET | `/events/mine` 🔒 (O) | Organizer's own events |
 | POST | `/events/:id/ticket-types` 🔒 (O) | Add ticket type |
 | PUT | `/ticket-types/:id` 🔒 (O) | Edit ticket type |
+| POST | `/upload` 🔒 (O) | Upload an event image, returns its URL |
 
 ### Browsing and booking (Mustafa)
 
@@ -162,10 +176,25 @@ All routes are prefixed with `/api`. 🔒 = requires login. (O) = organizer only
 | POST | `/flags` 🔒 | Flag a user (attendee → organizer, organizer → attendee) |
 | GET | `/events/:id/comments` | List comments |
 | POST | `/events/:id/comments` 🔒 (A) | Add comment |
+| GET | `/events/:id/ratings` | Average rating and number of ratings |
+| GET | `/events/:id/ratings/mine` 🔒 (A) | My own rating |
 | POST | `/events/:id/ratings` 🔒 (A) | Rate event (once per user) |
 | GET | `/events/:id/summary` | AI summary of the event's comments |
 
 Full documentation: Swagger UI at `http://localhost:5000/api-docs`.
+
+---
+
+## Deployment
+
+| Part | Host | Settings |
+|---|---|---|
+| `backend` | Render (Web Service) | Root directory `backend`, build `npm install`, start `npm start`, environment variables `MONGO_URI`, `JWT_SECRET`, `GEMINI_API_KEY` |
+| `organizer-app` | Vercel | Root directory `organizer-app`, environment variable `VITE_API_URL=https://<backend>/api` |
+| `attendee-app` | Vercel | Root directory `attendee-app`, environment variable `VITE_API_URL=https://<backend>/api` |
+
+In MongoDB Atlas, Network Access must allow the backend's IP addresses.
+Uploaded images are saved on the server's disk, and Render's free plan clears it on every restart.
 
 ---
 
@@ -205,7 +234,7 @@ Branch names: `feature/<name>`, `fix/<name>`.
 
 | Week | Work |
 |---|---|
-| Week 1 | Schema, repo setup, auth (P1); pages with fake data (P2, P3) |
+| Week 1 | Schema, repo setup, auth (Karma); pages with fake data (Mustafa, Ziad) |
 | Weeks 2-3 | Each member builds their features (frontend and backend) |
 | Week 4 | Integration: connect all pages to the real API, test together |
 | Week 5 | QR bonus, AI summary polish, deployment, Swagger docs |
@@ -215,5 +244,5 @@ Branch names: `feature/<name>`, `fix/<name>`.
 
 ## Bonus features
 
-- [ ] QR-code check-in (5%)
+- [x] QR-code check-in (5%)
 - [ ] Deployment (5%)

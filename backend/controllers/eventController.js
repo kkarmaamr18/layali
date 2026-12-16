@@ -8,6 +8,10 @@ async function createEvent(req, res) {
     return res.status(400).json({ message: "Title, category, date and venue are required" });
   }
 
+  if (isNaN(new Date(date))) {
+    return res.status(400).json({ message: "The date is not valid" });
+  }
+
   const event = await Event.create({
     organizer: req.user.id,
     title,
@@ -49,6 +53,10 @@ async function updateEvent(req, res) {
 
   const { title, description, category, date, venue, imageUrl } = req.body;
 
+  if (date !== undefined && isNaN(new Date(date))) {
+    return res.status(400).json({ message: "The date is not valid" });
+  }
+
   if (title !== undefined) event.title = title;
   if (description !== undefined) event.description = description;
   if (category !== undefined) event.category = category;
@@ -81,10 +89,12 @@ async function addTicketType(req, res) {
   const event = await findMyEvent(req, res);
   if (!event) return;
 
-  const { name, price, quantity } = req.body;
+  const { name } = req.body;
+  const price = Number(req.body.price ?? -1);
+  const quantity = Number(req.body.quantity);
 
-  if (!name || price == null || !quantity) {
-    return res.status(400).json({ message: "Name, price and quantity are required" });
+  if (!name || !(price >= 0) || !Number.isInteger(quantity) || quantity < 1) {
+    return res.status(400).json({ message: "Check the name, price and quantity" });
   }
 
   const ticketType = await TicketType.create({
@@ -112,7 +122,7 @@ async function updateTicketType(req, res) {
   const price = Number(req.body.price ?? ticketType.price);
   const quantity = Number(req.body.quantity ?? ticketType.quantity);
 
-  if (!name || price < 0 || quantity < 1) {
+  if (!name || !(price >= 0) || !Number.isInteger(quantity) || quantity < 1) {
     return res.status(400).json({ message: "Check the name, price and quantity" });
   }
 

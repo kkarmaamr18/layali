@@ -7,10 +7,14 @@ function makeToken(user) {
 }
 
 async function register(req, res) {
-  const { name, email, password, role } = req.body;
+  const { name, email, password, role } = req.body || {};
 
   if (!name || !email || !password || !role) {
     return res.status(400).json({ message: "All fields are required" });
+  }
+
+  if (role !== "organizer" && role !== "attendee") {
+    return res.status(400).json({ message: "Role must be organizer or attendee" });
   }
 
   const exists = await User.findOne({ email: email.toLowerCase() });
@@ -28,7 +32,7 @@ async function register(req, res) {
 }
 
 async function login(req, res) {
-  const { email, password } = req.body;
+  const { email, password } = req.body || {};
 
   const user = await User.findOne({ email: email?.toLowerCase() });
   if (!user) {
