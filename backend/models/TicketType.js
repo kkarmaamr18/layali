@@ -11,4 +11,7 @@ const ticketTypeSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+// event page loads all ticket types of one event: { event }
+ticketTypeSchema.index({ event: 1 });
+
 module.exports = mongoose.model("TicketType", ticketTypeSchema);
