@@ -1,4 +1,5 @@
 const crypto = require("crypto");
+const mongoose = require("mongoose");
 const Booking = require("../models/Booking");
 const Event = require("../models/Event");
 const TicketType = require("../models/TicketType");
@@ -18,30 +19,37 @@ exports.createBooking = async (req, res) => {
     return res.status(400).json({ message: "This event is not open for booking" });
   }
 
-  // CAPACITY RULE: check and subtract in ONE atomic database operation.
-  // If 2 people race for the last ticket, MongoDB runs the updates one after the other,
-  // so only the first matches "remaining >= qty"; the second gets null.
-  const reserved = await TicketType.findOneAndUpdate(
-    { _id: ticketTypeId, remaining: { $gte: qty } },
-    { $inc: { remaining: -qty } }
-  );
-  if (!reserved) return res.status(409).json({ message: "Not enough tickets left" });
+  // Reserve the seats AND create the booking in ONE transaction: either both happen or neither.
+  // If anything fails (or the server crashes) before the commit, MongoDB undoes the seat reservation,
+  // so seats can never be taken without a booking that owns them.
+  const booking = await mongoose.connection.transaction(async (session) => {
+    // CAPACITY RULE: check and subtract in ONE atomic operation.
+    // If 2 people race for the last ticket, only one update can match "remaining >= qty";
+    // the other gets null (or a write conflict, which makes the transaction retry and then get null).
+    const reserved = await TicketType.findOneAndUpdate(
+      { _id: ticketTypeId, remaining: { $gte: qty } },
+      { $inc: { remaining: -qty } },
+      { session }
+    );
+    if (!reserved) return null; // not enough tickets: nothing was changed
 
-  try {
-    const booking = await Booking.create({
-      attendee: req.user.id,
-      event: ticketType.event._id,
-      ticketType: ticketTypeId,
-      qty,
-      totalPrice: ticketType.price * qty, // snapshot: later price edits don't change past bookings
-      tickets: Array.from({ length: qty }, () => ({ code: crypto.randomUUID() })),
-    });
-    res.status(201).json(booking);
-  } catch (err) {
-    // saving failed after we took the seats -> give them back so they are not lost
-    await TicketType.updateOne({ _id: ticketTypeId }, { $inc: { remaining: qty } });
-    throw err;
-  }
+    // create() needs an array when we pass options like { session }
+    const [created] = await Booking.create(
+      [{
+        attendee: req.user.id,
+        event: ticketType.event._id,
+        ticketType: ticketTypeId,
+        qty,
+        totalPrice: reserved.price * qty, // price read in the same atomic step; later edits don't change past bookings
+        tickets: Array.from({ length: qty }, () => ({ code: crypto.randomUUID() })),
+      }],
+      { session }
+    );
+    return created;
+  });
+  if (!booking) return res.status(409).json({ message: "Not enough tickets left" });
+
+  res.status(201).json(booking);
 };
 
 // GET /api/bookings/mine
@@ -61,15 +69,23 @@ exports.cancelBooking = async (req, res) => {
     return res.status(400).json({ message: "This booking can't be cancelled" });
   }
 
-  // One atomic step: only MY booking, only if still "booked", only if no ticket was used.
-  // Clicking cancel twice can't return the tickets twice: the 2nd call finds nothing.
-  const booking = await Booking.findOneAndUpdate(
-    { _id: req.params.id, attendee: req.user.id, status: "booked", "tickets.used": { $ne: true } },
-    { status: "cancelled" }
-  );
+  // Cancel the booking AND give the tickets back in ONE transaction: either both happen or neither.
+  // Before, a crash between the two steps left the booking cancelled but the seats lost forever.
+  const booking = await mongoose.connection.transaction(async (session) => {
+    // Only MY booking, only if still "booked", only if no ticket was used.
+    // Clicking cancel twice can't return the tickets twice: the 2nd call finds nothing.
+    const cancelled = await Booking.findOneAndUpdate(
+      { _id: req.params.id, attendee: req.user.id, status: "booked", "tickets.used": { $ne: true } },
+      { status: "cancelled" },
+      { session }
+    );
+    if (!cancelled) return null; // nothing changed, so there is nothing to undo
+
+    await TicketType.updateOne({ _id: cancelled.ticketType }, { $inc: { remaining: cancelled.qty } }, { session });
+    return cancelled;
+  });
   if (!booking) return res.status(400).json({ message: "This booking can't be cancelled" });
 
-  await TicketType.updateOne({ _id: booking.ticketType }, { $inc: { remaining: booking.qty } });
   res.json({ message: "Booking cancelled" });
 };
 
