@@ -14,4 +14,10 @@ const eventSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+// Indexes for the queries we actually run, so MongoDB doesn't scan every event:
+// browse page: { status: "active", date: >= today } sorted by date
+eventSchema.index({ status: 1, date: 1 });
+// organizer's "my events": { organizer } sorted by date
+eventSchema.index({ organizer: 1, date: 1 });
+
 module.exports = mongoose.model("Event", eventSchema);

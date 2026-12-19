@@ -17,4 +17,9 @@ const bookingSchema = new mongoose.Schema(
 // no two tickets in the whole system can share a code
 bookingSchema.index({ "tickets.code": 1 }, { unique: true });
 
+// "my bookings": { attendee } sorted newest first
+bookingSchema.index({ attendee: 1, createdAt: -1 });
+// organizer's attendee list { event }, and flag/rating checks { event, attendee }
+bookingSchema.index({ event: 1, attendee: 1 });
+
 module.exports = mongoose.model("Booking", bookingSchema);
