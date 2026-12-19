@@ -78,6 +78,18 @@ JWT_SECRET=<any-long-random-string>
 GEMINI_API_KEY=<free-key-from-aistudio.google.com>
 ```
 
+**Using a local MongoDB instead of Atlas?** Booking and cancelling use MongoDB **transactions**, which only work on a replica set. Atlas is always one; a local MongoDB must be turned into a one-member replica set once:
+
+1. In `C:\Program Files\MongoDB\Server\<version>\bin\mongod.cfg` (edit as administrator) add:
+   ```yaml
+   replication:
+     replSetName: rs0
+   ```
+2. Restart MongoDB (PowerShell as administrator: `Restart-Service MongoDB`).
+3. `cd backend && node scripts/init-replica-set.js`
+
+`MONGO_URI=mongodb://127.0.0.1:27017/ticketing` keeps working after this.
+
 ### 3. Run
 
 Start the organizer app before the attendee app, so each one gets the port shown here.
@@ -126,15 +138,17 @@ All models use `timestamps: true` (adds `createdAt` / `updatedAt`).
 Booking reduces `remaining` in **one atomic query**, so two attendees can never both get the last ticket:
 
 ```js
-const updated = await TicketType.findOneAndUpdate(
+const reserved = await TicketType.findOneAndUpdate(
   { _id: ticketTypeId, remaining: { $gte: qty } }, // only if enough are left
   { $inc: { remaining: -qty } },                    // subtract in the same step
-  { new: true }
+  { session }
 );
-if (!updated) return res.status(409).json({ message: "Not enough tickets left" });
+if (!reserved) return null; // -> 409 "Not enough tickets left"
 ```
 
-Cancelling a booking adds the tickets back with `$inc: { remaining: +qty }`.
+That update and the creation of the booking run in **one transaction**, so a crash between the two steps can't take seats without a booking. Cancelling marks the booking `cancelled` and adds the tickets back (`$inc: { remaining: +qty }`) in one transaction as well.
+
+Proof: `node scripts/race-test.js` (with the backend running) sends 30 bookings for the last 5 tickets at the same time. Expected: `Booked (201): 5`, `Refused (409): 25`, `Remaining: 0`.
 
 ---
 
