@@ -1,4 +1,5 @@
 const crypto = require("crypto");
+const mongoose = require("mongoose");
 const Booking = require("../models/Booking");
 const Event = require("../models/Event");
 const TicketType = require("../models/TicketType");
@@ -61,15 +62,23 @@ exports.cancelBooking = async (req, res) => {
     return res.status(400).json({ message: "This booking can't be cancelled" });
   }
 
-  // One atomic step: only MY booking, only if still "booked", only if no ticket was used.
-  // Clicking cancel twice can't return the tickets twice: the 2nd call finds nothing.
-  const booking = await Booking.findOneAndUpdate(
-    { _id: req.params.id, attendee: req.user.id, status: "booked", "tickets.used": { $ne: true } },
-    { status: "cancelled" }
-  );
+  // Cancel the booking AND give the tickets back in ONE transaction: either both happen or neither.
+  // Before, a crash between the two steps left the booking cancelled but the seats lost forever.
+  const booking = await mongoose.connection.transaction(async (session) => {
+    // Only MY booking, only if still "booked", only if no ticket was used.
+    // Clicking cancel twice can't return the tickets twice: the 2nd call finds nothing.
+    const cancelled = await Booking.findOneAndUpdate(
+      { _id: req.params.id, attendee: req.user.id, status: "booked", "tickets.used": { $ne: true } },
+      { status: "cancelled" },
+      { session }
+    );
+    if (!cancelled) return null; // nothing changed, so there is nothing to undo
+
+    await TicketType.updateOne({ _id: cancelled.ticketType }, { $inc: { remaining: cancelled.qty } }, { session });
+    return cancelled;
+  });
   if (!booking) return res.status(400).json({ message: "This booking can't be cancelled" });
 
-  await TicketType.updateOne({ _id: booking.ticketType }, { $inc: { remaining: booking.qty } });
   res.json({ message: "Booking cancelled" });
 };
 
