@@ -14,9 +14,17 @@ export default function EventDetailsPage() {
   const [qty, setQty] = useState(1);
   const [error, setError] = useState("");
   const [paying, setPaying] = useState(false); // blocks double-clicks on "Confirm & pay"
+  const [loadError, setLoadError] = useState(""); // event missing or server down
 
   // useCallback keeps the same function until the id changes, so the effect runs once per event
-  const loadEvent = useCallback(() => api.get(`/events/${id}`).then((res) => setEvent(res.data)), [id]);
+  const loadEvent = useCallback(
+    () =>
+      api.get(`/events/${id}`)
+        .then((res) => setEvent(res.data))
+        // 404 = no such event, 400 = the id in the URL isn't even a valid id
+        .catch((err) => setLoadError([400, 404].includes(err.response?.status) ? "Event not found" : "Could not load this event")),
+    [id]
+  );
   useEffect(() => { loadEvent(); }, [loadEvent]);
 
   // Simulated checkout: confirming = paying. The server decides if tickets are still available.
@@ -32,7 +40,8 @@ export default function EventDetailsPage() {
     setPaying(false);
   };
 
-  if (!event) return null;
+  if (loadError && !event) return <Alert severity="error">{loadError}</Alert>;
+  if (!event) return null; // still loading
   const isOpen = event.status === "active" && new Date(event.date) > new Date();
 
   return (

@@ -1,19 +1,24 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Box, Card, CardActionArea, CardMedia, CardContent, Typography, TextField, MenuItem, Chip } from "@mui/material";
+import { Box, Card, CardActionArea, CardMedia, CardContent, Typography, TextField, MenuItem, Chip, Alert } from "@mui/material";
 import api from "../api";
 import { CATEGORIES } from "../categories";
 
 export default function EventsPage() {
   const [filters, setFilters] = useState({ search: "", category: "", from: "", to: "" });
   const [events, setEvents] = useState([]);
+  const [error, setError] = useState("");
 
   // Re-fetch whenever a filter changes. Wait 300ms so we don't send a request per keystroke.
   useEffect(() => {
+    // "ignore" is set when the filters change again: a slow old response must not overwrite newer results
+    let ignore = false;
     const timer = setTimeout(() => {
-      api.get("/events", { params: filters }).then((res) => setEvents(res.data));
+      api.get("/events", { params: filters })
+        .then((res) => { if (!ignore) { setEvents(res.data); setError(""); } })
+        .catch(() => { if (!ignore) setError("Could not load events. Please try again."); });
     }, 300);
-    return () => clearTimeout(timer);
+    return () => { ignore = true; clearTimeout(timer); };
   }, [filters]);
 
   const change = (e) => setFilters({ ...filters, [e.target.name]: e.target.value });
@@ -32,7 +37,8 @@ export default function EventsPage() {
         <TextField name="to" label="To" type="date" value={filters.to} onChange={change} slotProps={{ inputLabel: { shrink: true } }} />
       </Box>
 
-      {events.length === 0 && <Typography color="text.secondary">No events match your search.</Typography>}
+      {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+      {events.length === 0 && !error && <Typography color="text.secondary">No events match your search.</Typography>}
 
       <Box sx={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: 3 }}>
         {events.map((event) => (
