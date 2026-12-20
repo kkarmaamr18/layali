@@ -3,7 +3,6 @@
 require("dotenv").config();
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
-const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 const Event = require("../models/Event");
 const TicketType = require("../models/TicketType");
@@ -39,13 +38,9 @@ const inDays = (n) => new Date(Date.now() + n * 86400000);
     for (const [name, price, quantity, remaining] of e.types) {
       await TicketType.create({ event: event._id, name, price, quantity, remaining });
     }
-    console.log(`${e.title}: organizer page http://localhost:5174/events/${event._id}/bookings`);
+    console.log(`${e.title}: organizer page http://localhost:5173/events/${event._id}/bookings`);
   }
 
-  // tokens for the demo, in case Person 1's login page isn't merged yet
-  const token = (u) => jwt.sign({ id: u._id, role: u.role }, process.env.JWT_SECRET, { expiresIn: "1d" });
-  console.log(`\nAttendee app console:  localStorage.setItem("token", "${token(attendee)}")`);
-  console.log(`Organizer app console: localStorage.setItem("token", "${token(organizer)}")`);
   console.log("\nLogins (password demo1234): organizer@tickets.test, attendee@tickets.test");
 
   await mongoose.disconnect();

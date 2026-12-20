@@ -19,7 +19,7 @@ const eventInput = {
     category: { type: "string", example: "Music" },
     date: { type: "string", format: "date-time", example: "2026-12-20T19:30:00.000Z" },
     venue: { type: "string", example: "Zamalek, Cairo" },
-    imageUrl: { type: "string", example: "http://localhost:5000/uploads/1700000000000.jpg" },
+    imageUrl: { type: "string", example: "http://localhost:5000/api/images/6650c0ffee0000000000abcd" },
   },
 };
 
@@ -83,6 +83,17 @@ module.exports = {
       },
     },
     "/events": {
+      get: {
+        tags: ["Browse and book (attendee)"],
+        summary: "Browse upcoming events with search and filters",
+        parameters: [
+          { name: "search", in: "query", schema: { type: "string" }, description: "Text in the title, description or venue" },
+          { name: "category", in: "query", schema: { type: "string" } },
+          { name: "from", in: "query", schema: { type: "string", format: "date" } },
+          { name: "to", in: "query", schema: { type: "string", format: "date" } },
+        ],
+        responses: { 200: { description: "Active events, soonest first" } },
+      },
       post: {
         tags: ["Events (organizer)"],
         summary: "Create event",
@@ -100,6 +111,12 @@ module.exports = {
       },
     },
     "/events/{id}": {
+      get: {
+        tags: ["Browse and book (attendee)"],
+        summary: "One event with its ticket types",
+        parameters: idParam,
+        responses: { 200: { description: "The event, its organizer's name and its ticket types" }, 400: errors[400], 404: errors[404] },
+      },
       put: {
         tags: ["Events (organizer)"],
         summary: "Edit own event",
@@ -138,6 +155,60 @@ module.exports = {
         responses: { 200: { description: "Ticket type updated" }, ...errors },
       },
     },
+    "/events/{id}/bookings": {
+      get: {
+        tags: ["Browse and book (attendee)"],
+        summary: "Bookings and attendee list of own event (organizer)",
+        security: bearer,
+        parameters: idParam,
+        responses: { 200: { description: "Returns { event, bookings }" }, ...errors },
+      },
+    },
+    "/bookings": {
+      post: {
+        tags: ["Browse and book (attendee)"],
+        summary: "Book tickets (simulated checkout)",
+        security: bearer,
+        requestBody: body({
+          type: "object",
+          required: ["ticketTypeId", "qty"],
+          properties: {
+            ticketTypeId: { type: "string", example: "6650c0ffee0000000000abcd" },
+            qty: { type: "integer", minimum: 1, maximum: 10, example: 2 },
+          },
+        }),
+        responses: {
+          201: { description: "Booking created with one ticket code per ticket" },
+          400: { description: "Quantity not 1 to 10, or the event is not open for booking" },
+          401: errors[401],
+          403: errors[403],
+          404: { description: "Ticket type not found" },
+          409: { description: "Not enough tickets left" },
+        },
+      },
+    },
+    "/bookings/mine": {
+      get: {
+        tags: ["Browse and book (attendee)"],
+        summary: "My bookings, newest first",
+        security: bearer,
+        responses: { 200: { description: "Bookings with their event and ticket type" }, 401: errors[401], 403: errors[403] },
+      },
+    },
+    "/bookings/{id}/cancel": {
+      patch: {
+        tags: ["Browse and book (attendee)"],
+        summary: "Cancel own booking and give the tickets back",
+        security: bearer,
+        parameters: idParam,
+        responses: {
+          200: { description: "Booking cancelled" },
+          400: { description: "Not your booking, already cancelled, a ticket was used, or the event has started" },
+          401: errors[401],
+          403: errors[403],
+        },
+      },
+    },
     "/upload": {
       post: {
         tags: ["Upload (organizer)"],
@@ -152,6 +223,14 @@ module.exports = {
           },
         },
         responses: { 201: { description: "Returns { url }" }, 400: errors[400], 401: errors[401], 403: errors[403] },
+      },
+    },
+    "/images/{id}": {
+      get: {
+        tags: ["Upload (organizer)"],
+        summary: "Show an uploaded image",
+        parameters: idParam,
+        responses: { 200: { description: "The image file" }, 404: errors[404] },
       },
     },
     "/events/{id}/comments": {

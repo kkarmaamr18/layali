@@ -1,17 +1,10 @@
 const express = require("express");
 const multer = require("multer");
-const path = require("path");
 const auth = require("../middleware/auth");
-
-const storage = multer.diskStorage({
-  destination: path.join(__dirname, "..", "uploads"),
-  filename: (req, file, cb) => {
-    cb(null, Date.now() + path.extname(file.originalname).toLowerCase());
-  },
-});
+const Image = require("../models/Image");
 
 const upload = multer({
-  storage,
+  storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
     cb(null, file.mimetype.startsWith("image/"));
@@ -29,12 +22,23 @@ function readImage(req, res, next) {
 
 const router = express.Router();
 
-router.post("/upload", auth("organizer"), readImage, (req, res) => {
+router.post("/upload", auth("organizer"), readImage, async (req, res) => {
   if (!req.file) {
     return res.status(400).json({ message: "Please choose an image file" });
   }
-  const url = `${req.protocol}://${req.get("host")}/uploads/${req.file.filename}`;
+  const image = await Image.create({ data: req.file.buffer, contentType: req.file.mimetype });
+  const url = `${req.protocol}://${req.get("host")}/api/images/${image._id}`;
   res.status(201).json({ url });
+});
+
+router.get("/images/:id", async (req, res) => {
+  const image = await Image.findById(req.params.id);
+  if (!image) {
+    return res.status(404).json({ message: "Image not found" });
+  }
+  res.set("Content-Type", image.contentType);
+  res.set("Cache-Control", "public, max-age=31536000");
+  res.send(image.data);
 });
 
 module.exports = router;

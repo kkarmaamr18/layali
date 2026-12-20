@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..800;1,6..96,400..800&family=Jost:wght@400;500;600&display=swap" />
+    <title>Layali | Event tickets in Egypt</title>
+    <style>
+      * { box-sizing: border-box; margin: 0; }
+      body {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        font-family: "Jost", "Segoe UI", sans-serif;
+        color: #F6F2EA;
+        background: #0F1F28 url("/hero.svg") center bottom / cover no-repeat;
+      }
+      header { display: flex; align-items: center; gap: 10px; padding: 24px 6vw; }
+      .logo { font-family: "Bodoni Moda", serif; font-size: 30px; }
+      main { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 0 6vw 18vh; max-width: 900px; }
+      h1 { font-family: "Bodoni Moda", serif; font-weight: 500; font-size: clamp(40px, 7vw, 76px); line-height: 1.05; }
+      h1 em { color: #F0A93B; }
+      p { font-size: 20px; margin: 18px 0 36px; max-width: 520px; color: #E2DACB; }
+      .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; max-width: 640px; }
+      a.choice {
+        display: block;
+        padding: 22px 24px;
+        border-radius: 4px;
+        text-decoration: none;
+        color: #0F1F28;
+        background: #F6F2EA;
+        transition: transform 0.2s, box-shadow 0.2s;
+      }
+      a.choice:hover { transform: translateY(-4px); box-shadow: 0 18px 32px rgba(0, 0, 0, 0.35); }
+      a.choice.main { background: #A82447; color: #FFFFFF; }
+      a.choice strong { display: block; font-family: "Bodoni Moda", serif; font-size: 26px; font-weight: 500; margin-bottom: 4px; }
+      a.choice span { font-size: 16px; opacity: 0.85; }
+      @media (max-width: 700px) { body { background-position: 92% bottom; } }
+    </style>
+  </head>
+  <body>
+    <header>
+      <svg width="28" height="28" viewBox="0 0 26 26" aria-hidden="true">
+        <path d="M17 2a11.5 11.5 0 1 0 7 15A9.5 9.5 0 1 1 17 2z" fill="#F0A93B" />
+      </svg>
+      <span class="logo">Layali</span>
+    </header>
+    <main>
+      <h1>Cairo nights,<br /><em>one ticket away.</em></h1>
+      <p>Concerts, films, theatre and talks across Egypt. How do you want to use Layali?</p>
+      <div class="choices">
+        <a class="choice main" href="http://localhost:5174">
+          <strong>I'm going out</strong>
+          <span>Find events and book tickets</span>
+        </a>
+        <a class="choice" href="http://localhost:5173">
+          <strong>I'm organizing</strong>
+          <span>Create events and check in guests</span>
+        </a>
+      </div>
+    </main>
+  </body>
+</html>

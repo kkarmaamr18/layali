@@ -31,9 +31,9 @@ exports.createFlag = async (req, res) => {
       return res.status(400).json({ message: "You can flag no-shows only after the event" });
     }
     // ...and only if that attendee had a ticket and none of their tickets was checked in
-    const booking = await Booking.findOne({ event: event._id, attendee: attendeeId, status: "booked" });
-    if (!booking) return res.status(400).json({ message: "This attendee has no booking for this event" });
-    if (booking.tickets.some((t) => t.used)) {
+    const bookings = await Booking.find({ event: event._id, attendee: attendeeId, status: "booked" });
+    if (bookings.length === 0) return res.status(400).json({ message: "This attendee has no booking for this event" });
+    if (bookings.some((b) => b.tickets.some((t) => t.used))) {
       return res.status(400).json({ message: "This attendee showed up (a ticket was checked in)" });
     }
     againstId = attendeeId;
