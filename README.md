@@ -202,8 +202,20 @@ Full documentation: Swagger UI at `http://localhost:5000/api-docs`.
 
 ## Deployment
 
-| Part | Host | Settings |
-|---|---|---|
+Everything runs on **Railway**: one project with 4 services, all from this repo. Each service has its own Root Directory and its own domain (Settings → Networking → Generate Domain). Every push to `main` redeploys.
+
+| Service | Root Directory | Variables | Live address |
+|---|---|---|---|
+| Backend | `backend` | `MONGO_URI`, `JWT_SECRET`, `GEMINI_API_KEY` (Railway sets `PORT`) | https://layali-production-3eb8b2d1.up.railway.app/api-docs |
+| Organizer app | `organizer-app` | `VITE_API_URL=https://<backend>/api` | https://organizer-production-02bf691f.up.railway.app |
+| Attendee app | `attendee-app` | `VITE_API_URL=https://<backend>/api` | https://attendee-production-9fc0834d.up.railway.app |
+| Start page | `start` | none | the one link to share: visitors choose the attendee or organizer app |
+
+`VITE_API_URL` is read when the app is **built**, so after changing it, redeploy the app.
+In MongoDB Atlas, Network Access must allow `0.0.0.0/0`, because Railway's addresses change.
+Uploaded images are saved in MongoDB (`Image` model), so they survive restarts and redeploys.
+
+---|---|---|
 | `backend` | Render (Web Service) | Root directory `backend`, build `npm install`, start `npm start`, environment variables `MONGO_URI`, `JWT_SECRET`, `GEMINI_API_KEY` |
 | `organizer-app` | Vercel | Root directory `organizer-app`, environment variable `VITE_API_URL=https://<backend>/api` |
 | `attendee-app` | Vercel | Root directory `attendee-app`, environment variable `VITE_API_URL=https://<backend>/api` |
