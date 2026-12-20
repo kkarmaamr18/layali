@@ -7,7 +7,7 @@ exports.checkIn = async (req, res) => {
 
   // 1. Find the booking that contains this ticket code
   const booking = await Booking.findOne({ "tickets.code": code })
-    .populate("event", "title organizer")
+    .populate("event", "title organizer status")
     .populate("attendee", "name email")
     .populate("ticketType", "name");
 
@@ -17,6 +17,9 @@ exports.checkIn = async (req, res) => {
   }
   if (booking.status !== "booked") {
     return res.status(400).json({ message: "This booking was cancelled" });
+  }
+  if (booking.event.status === "cancelled") {
+    return res.status(400).json({ message: "This event was cancelled" });
   }
 
   // 3. Mark it as used in ONE atomic step, and only if it is still unused.

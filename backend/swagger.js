@@ -242,7 +242,7 @@ module.exports = {
       },
       post: {
         tags: ["Comments and AI summary"],
-        summary: "Add a comment (attendee)",
+        summary: "Comment on an event you booked (attendee)",
         security: bearer,
         parameters: idParam,
         requestBody: body({
@@ -250,17 +250,20 @@ module.exports = {
           required: ["text"],
           properties: { text: { type: "string", example: "Great music, but it started late" } },
         }),
-        responses: { 201: { description: "Comment created" }, ...errors },
+        responses: { 201: { description: "Comment created" }, ...errors, 403: { description: "Not an attendee who booked this event" } },
       },
     },
     "/events/{id}/summary": {
       get: {
         tags: ["Comments and AI summary"],
-        summary: "AI summary of the event's comments",
+        summary: "AI summary of the event's comments (attendee)",
+        security: bearer,
         parameters: idParam,
         responses: {
           200: { description: "Returns { summary, count }" },
           400: errors[400],
+          401: errors[401],
+          403: errors[403],
           502: { description: "The AI service failed" },
           503: { description: "GEMINI_API_KEY is missing on the server" },
         },
@@ -318,7 +321,12 @@ module.exports = {
         summary: "Mark a ticket as used",
         security: bearer,
         parameters: [{ name: "code", in: "path", required: true, schema: { type: "string" } }],
-        responses: { 200: { description: "Checked in" }, ...errors, 409: { description: "Ticket already checked in" } },
+        responses: {
+          200: { description: "Checked in" },
+          ...errors,
+          400: { description: "The booking or the event was cancelled" },
+          409: { description: "Ticket already checked in" },
+        },
       },
     },
   },
