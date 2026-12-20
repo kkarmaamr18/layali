@@ -1,5 +1,6 @@
 const Comment = require("../models/Comment");
 const Event = require("../models/Event");
+const Booking = require("../models/Booking");
 
 // GET /api/events/:id/comments   (anyone can read comments)
 exports.listComments = async (req, res) => {
@@ -16,6 +17,10 @@ exports.addComment = async (req, res) => {
 
   const event = await Event.findById(req.params.id);
   if (!event) return res.status(404).json({ message: "Event not found" });
+
+  // same rule as ratings: only people who booked can comment
+  const booking = await Booking.findOne({ event: event._id, attendee: req.user.id, status: "booked" });
+  if (!booking) return res.status(403).json({ message: "Only attendees who booked this event can comment" });
 
   const comment = await Comment.create({ event: event._id, user: req.user.id, text });
   await comment.populate("user", "name"); // so the page can show the author's name right away

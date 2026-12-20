@@ -11,7 +11,7 @@ const ai = require("../controllers/aiController");
 // Comments + AI summary
 router.get("/events/:id/comments", comments.listComments);
 router.post("/events/:id/comments", auth("attendee"), comments.addComment);
-router.get("/events/:id/summary", ai.summarizeComments);
+router.get("/events/:id/summary", auth("attendee"), ai.summarizeComments); // login stops strangers using up our AI quota
 
 // Ratings
 router.get("/events/:id/ratings", ratings.getRatings);
