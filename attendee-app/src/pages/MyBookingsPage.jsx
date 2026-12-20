@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { Paper, Typography, Chip, Button, Box, Alert } from "@mui/material";
 import { QRCodeSVG } from "qrcode.react";
 import api from "../api";
@@ -32,13 +33,24 @@ export default function MyBookingsPage() {
       {bookings.map((b) => (
         <Paper key={b._id} variant="outlined" sx={{ p: 2, mb: 2 }}>
           <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <Typography variant="h6" sx={{ fontWeight: 600 }}>{b.event?.title}</Typography>
+            <Typography
+              variant="h6"
+              component={Link}
+              to={`/events/${b.event?._id}`}
+              sx={{ fontWeight: 600, color: "inherit" }}
+            >
+              {b.event?.title}
+            </Typography>
             <Chip label={b.status} color={b.status === "booked" ? "success" : "default"} />
           </Box>
           <Typography color="text.secondary">
             {new Date(b.event?.date).toLocaleString()} · {b.event?.venue}
           </Typography>
           <Typography sx={{ mt: 1 }}>{b.qty} × {b.ticketType?.name} · {b.totalPrice} EGP</Typography>
+
+          {b.event?.status === "cancelled" && (
+            <Alert severity="warning" sx={{ mt: 1 }}>The organizer cancelled this event.</Alert>
+          )}
 
           {/* each ticket has its own code, shown as a QR code the organizer scans at the door */}
           {b.status === "booked" && (
