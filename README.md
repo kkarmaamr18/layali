@@ -169,7 +169,8 @@ All routes are prefixed with `/api`. 🔒 = requires login. (O) = organizer only
 | GET | `/events/mine` 🔒 (O) | Organizer's own events |
 | POST | `/events/:id/ticket-types` 🔒 (O) | Add ticket type |
 | PUT | `/ticket-types/:id` 🔒 (O) | Edit ticket type |
-| POST | `/upload` 🔒 (O) | Upload an event image, returns its URL |
+| POST | `/upload` 🔒 (O) | Upload an event image (saved in MongoDB), returns its URL |
+| GET | `/images/:id` | Show an uploaded image |
 
 ### Browsing and booking (Mustafa)
 
@@ -206,9 +207,10 @@ Full documentation: Swagger UI at `http://localhost:5000/api-docs`.
 | `backend` | Render (Web Service) | Root directory `backend`, build `npm install`, start `npm start`, environment variables `MONGO_URI`, `JWT_SECRET`, `GEMINI_API_KEY` |
 | `organizer-app` | Vercel | Root directory `organizer-app`, environment variable `VITE_API_URL=https://<backend>/api` |
 | `attendee-app` | Vercel | Root directory `attendee-app`, environment variable `VITE_API_URL=https://<backend>/api` |
+| `start` | Vercel | Root directory `start`, no build. The one link to share: visitors choose the attendee or organizer app. Put the two app links in `start/index.html` |
 
 In MongoDB Atlas, Network Access must allow the backend's IP addresses.
-Uploaded images are saved on the server's disk, and Render's free plan clears it on every restart.
+Uploaded images are saved in MongoDB (`Image` model), so they survive restarts. Render's free plan sleeps after 15 minutes without visitors, so the first request after that takes about a minute.
 
 ---
 
