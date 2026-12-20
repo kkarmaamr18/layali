@@ -19,7 +19,7 @@ const eventInput = {
     category: { type: "string", example: "Music" },
     date: { type: "string", format: "date-time", example: "2026-12-20T19:30:00.000Z" },
     venue: { type: "string", example: "Zamalek, Cairo" },
-    imageUrl: { type: "string", example: "http://localhost:5000/uploads/1700000000000.jpg" },
+    imageUrl: { type: "string", example: "http://localhost:5000/api/images/6650c0ffee0000000000abcd" },
   },
 };
 
@@ -152,6 +152,14 @@ module.exports = {
           },
         },
         responses: { 201: { description: "Returns { url }" }, 400: errors[400], 401: errors[401], 403: errors[403] },
+      },
+    },
+    "/images/{id}": {
+      get: {
+        tags: ["Upload (organizer)"],
+        summary: "Show an uploaded image",
+        parameters: idParam,
+        responses: { 200: { description: "The image file" }, 404: errors[404] },
       },
     },
     "/events/{id}/comments": {
