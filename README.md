@@ -272,4 +272,4 @@ Branch names: `feature/<name>`, `fix/<name>`.
 ## Bonus features
 
 - [x] QR-code check-in (5%)
-- [ ] Deployment (5%)
+- [x] Deployment (5%)
