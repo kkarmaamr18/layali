@@ -121,15 +121,18 @@ Log in with `organizer@tickets.test` or `attendee@tickets.test`, password `demo1
 
 The full diagram is in [`docs/database-schema.drawio`](docs/database-schema.drawio). Open it at [app.diagrams.net](https://app.diagrams.net).
 
+![Database schema](docs/database-schema.png)
+
 | Collection | Fields |
 |---|---|
 | **User** | name, email (unique), password (hashed), role (`organizer` / `attendee`), flagCount |
 | **Event** | organizer → User, title, description, category, date, venue, imageUrl, status (`active` / `cancelled`) |
 | **TicketType** | event → Event, name, price, quantity, remaining |
-| **Booking** | attendee → User, event → Event, ticketType → TicketType, qty, status (`booked` / `cancelled`), tickets: [{ code (unique), used }] |
+| **Booking** | attendee → User, event → Event, ticketType → TicketType, qty, totalPrice, status (`booked` / `cancelled`), tickets: [{ code (unique), used }] |
 | **Comment** | event → Event, user → User, text |
 | **Rating** | event → Event, user → User, stars (1-5). Unique on (event, user) |
 | **Flag** | from → User, against → User, event → Event, reason. Unique on (from, against, event) |
+| **Image** | data (the uploaded file's bytes), contentType. An event's imageUrl points to it as `/api/images/:id` |
 
 All models use `timestamps: true` (adds `createdAt` / `updatedAt`).
 
